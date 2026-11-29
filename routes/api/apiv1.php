@@ -17,8 +17,11 @@ use App\Http\Controllers\Api\KategoriController;
 use App\Http\Controllers\Api\KehadiranController;
 use App\Http\Controllers\Api\KomentarController;
 use App\Http\Controllers\Api\LapakController;
+use App\Http\Controllers\Api\PembangunanController;
+use App\Http\Controllers\Api\PendapatController;
 use App\Http\Controllers\Api\PendudukController;
 use App\Http\Controllers\Api\PengaduanController;
+use App\Http\Controllers\Api\PengumumanController;
 use App\Http\Controllers\Api\PesanController;
 use App\Http\Controllers\Api\Shared\NotifikasiMandiriController;
 use App\Http\Controllers\Api\SuratController;
@@ -78,6 +81,17 @@ Route::prefix('artikel')
         Route::get('agenda-desa', [AgendaDesaController::class, 'index']);
     });
 
+// Pembangunan
+Route::prefix('pembangunan')
+    ->middleware('auth:jwt')
+    ->group(function () {
+        Route::get('/', [PembangunanController::class, 'index']);
+        Route::get('{slug}', [PembangunanController::class, 'show']);
+    });
+
+// Pengumuman
+Route::get('pengumuman', [PengumumanController::class, 'index'])->middleware('auth:jwt');
+
 // Layanan mandiri
 Route::prefix('layanan-mandiri')
     ->middleware('auth:jwt')
@@ -108,6 +122,13 @@ Route::prefix('layanan-mandiri')
                 Route::get('{id}/download', [DokumenController::class, 'show']);
                 Route::post('store', [DokumenController::class, 'store']);
                 Route::delete('{id}/delete', [DokumenController::class, 'destroy']);
+            });
+
+        // Pendapat (penilaian kepuasan layanan)
+        Route::prefix('pendapat')
+            ->group(function () {
+                Route::get('pilihan', [PendapatController::class, 'pilihan']);
+                Route::post('/', [PendapatController::class, 'store'])->middleware('throttle:6,1');
             });
 
         // Mandiri surat

@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\Kehadiran\KehadiranController;
 use App\Http\Controllers\Admin\Kehadiran\PengajuanIzinController;
 use App\Http\Controllers\Admin\Pengaduan\AdminPengaduanController;
 use App\Http\Controllers\Admin\Shared\NotifikasiController;
+use App\Http\Controllers\Admin\Statistik\KelompokRentanController;
 use App\Http\Controllers\Admin\Statistik\StatistikController;
 use App\Http\Controllers\Admin\Surat\LayananMandiriController;
 use App\Http\Controllers\Admin\Surat\SuratController;
@@ -57,6 +58,10 @@ Route::group(['prefix' => 'fcm'], function () {
 
 Route::group(['prefix' => 'statistik'], function () {
     Route::get('/penduduk', [StatistikController::class, 'kependudukan']);
+});
+
+Route::group(['prefix' => 'statistik', 'middleware' => ['auth:admin', 'akses:laporan-kelompok-rentan']], function () {
+    Route::get('/kelompok-rentan', [KelompokRentanController::class, 'index'])->name('kelompokRentanAdmin');
 });
 
 Route::group(['prefix' => 'surat', 'middleware' => ['auth:admin']], function () {
